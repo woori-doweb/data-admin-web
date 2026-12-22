@@ -1,0 +1,5 @@
+/* 조회 조건 개수가 데이터마다 달라서 칸 수만 맞춰요. 색·글꼴·모서리는 preset.css, base.css, app.css 값을 그대로 써요. */
+@media(min-width:1161px){.filters.auto{grid-template-columns:auto repeat(var(--n),minmax(0,1fr)) auto}}
+@media(min-width:691px) and (max-width:1160px){.filters.auto{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
+.barlist button{grid-template-columns:minmax(100px,1fr) minmax(25px,1.7fr) minmax(90px,auto) auto}
+.settings .upload{max-width:520px;margin:10px 0}

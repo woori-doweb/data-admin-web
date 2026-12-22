@@ -1,0 +1,29 @@
+{
+  "name": "data-admin-web-project",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "data": "node scripts/prepare.mjs",
+    "web": "node scripts/build.mjs web",
+    "google": "node scripts/build.mjs google",
+    "dev": "node node_modules/vite/bin/vite.js --host 127.0.0.1",
+    "design": "node scripts/check-design.mjs"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "2.1.10",
+    "@tanstack/react-table": "8.21.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-is": "18.3.1",
+    "recharts": "3.2.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.31",
+    "@types/react-dom": "18.3.7",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3",
+    "vite": "6.4.3"
+  }
+}

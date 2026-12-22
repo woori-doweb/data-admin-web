@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.csv -text
+*.woff2 binary
+*.webp binary

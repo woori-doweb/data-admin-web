@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+source/
+assets/template/src/data.json
+.wrangler/
+.env*
+.DS_Store

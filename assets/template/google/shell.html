@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>{{TITLE}}</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; --font-mono: 'JetBrains Mono', 'Noto Sans KR', monospace; }
+    body { font-family: var(--font-sans); background-color: #f8fafc; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .nav-item.active { background-color: #eef2ff; color: #4338ca; border-color: #c7d2fe; font-weight: 700; }
+    .card-elevated { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px 0 rgba(15,23,42,.04), 0 1px 2px -1px rgba(15,23,42,.02); }
+    .badge-cat { display: inline-flex; align-items: center; padding: .15rem .55rem; border-radius: 9999px; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .heat-cell { font-family: var(--font-mono); font-size: .72rem; text-align: center; padding: .35rem .25rem; border-radius: .35rem; }
+    .chip { display:inline-flex; align-items:center; gap:.3rem; padding:.3rem .65rem; border-radius:9999px; border:1px solid #e2e8f0; background:#fff; font-size:.75rem; font-weight:600; color:#334155; cursor:pointer; }
+    .chip.on { background:#4338ca; border-color:#4338ca; color:#fff; }
+    select, input[type=date], input[type=text] { font-size: .8rem; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+<!--LOGIN_GATE-->
+  <aside class="w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex-shrink-0 lg:min-h-screen lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto z-30">
+    <div class="p-4 lg:p-6 border-b border-slate-100 flex items-center justify-between lg:block">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">{{LOGO}}</div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 block">{{STUDIO}}</span>
+          <h1 class="text-base font-extrabold text-slate-900 leading-tight">{{MARK}}</h1>
+        </div>
+      </div>
+      <div class="lg:mt-3 flex items-center gap-2 text-xs text-slate-500">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="font-mono-num" id="sidePeriod"></span>
+      </div>
+    </div>
+    <nav class="p-2 lg:p-4 flex lg:flex-col gap-1.5 overflow-x-auto" id="mainNav" aria-label="주 메뉴"></nav>
+    <div class="hidden lg:block p-4 m-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-2.5">
+      <div class="font-bold text-slate-700 flex items-center justify-between"><span>원본 자료 집계</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-mono-num text-[10px]">전체 기간</span></div>
+      <div class="space-y-1.5 text-slate-600" id="sideSummary"></div>
+      <div class="pt-2 border-t border-slate-200 flex gap-2">
+        <button data-act="csv" class="flex-1 py-1.5 px-2 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg font-semibold text-slate-700 transition text-center">CSV 추출</button>
+        <button data-act="json" class="flex-1 py-1.5 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition text-center">JSON 추출</button>
+      </div>
+    </div>
+  </aside>
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+    <div id="toastBox" role="status" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="toastMsg"></span></div>
+    <div id="views"></div>
+  </main>
+  <div id="rowModal" role="dialog" aria-modal="true" aria-labelledby="rowTitle" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/40 p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between"><h3 class="font-bold text-slate-900" id="rowTitle"></h3><button data-act="close" aria-label="닫기" class="text-slate-500 hover:text-slate-900 text-xl leading-none">×</button></div>
+      <div class="p-5 overflow-y-auto" id="rowBody"></div>
+    </div>
+  </div>
+<!--SCRIPTS-->
+</body>
+</html>

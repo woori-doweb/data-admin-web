@@ -1,0 +1,9 @@
+# Cloudflare Pages 배포용. 요청 접수를 켤 때만 아래 D1 부분의 주석을 풀고 database_id를 넣어요.
+name = "my-admin"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "my-admin"
+# database_id = "여기에 발급받은 값"

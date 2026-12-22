@@ -1,0 +1,100 @@
+[
+  {
+    "file": "web-overview.webp",
+    "kind": "screenshot",
+    "source": "examples/cafe-sales",
+    "captured_at": "2026-12-22",
+    "sha256": "c26c4e830ca0a0f6cefa53352fe25150d8f276eb696274326c6e67c1c23a99c9",
+    "size": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "file": "web-chat.webp",
+    "kind": "screenshot",
+    "source": "examples/cafe-sales",
+    "captured_at": "2026-12-22",
+    "sha256": "295ec550818fb1fc54290a52a8ec3559c1a5e0f1a0eb7a56b38fefc01c9e1c98",
+    "size": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "file": "web-mobile.webp",
+    "kind": "screenshot",
+    "source": "examples/cafe-sales",
+    "captured_at": "2026-12-22",
+    "sha256": "06e34184a53b9f9cdb4147e3112bf1317261a430c57a4e084b4c7ac9af7c5c0c",
+    "size": [
+      390,
+      844
+    ]
+  },
+  {
+    "file": "web-class.webp",
+    "kind": "screenshot",
+    "source": "examples/class-signups",
+    "captured_at": "2026-12-22",
+    "sha256": "98dd6da42a764992202e21412883d67e86a76eccd3d6bbb9efdc479bed0f11bb",
+    "size": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "file": "google-overview.webp",
+    "kind": "screenshot",
+    "source": "examples/cafe-sales",
+    "captured_at": "2026-12-22",
+    "sha256": "45546d7dd2ad40a540ff967c30755640d931e2ce305dd10d4de1ea579d48d6a4",
+    "size": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "file": "google-timeline.webp",
+    "kind": "screenshot",
+    "source": "examples/cafe-sales",
+    "captured_at": "2026-12-22",
+    "sha256": "258dce3e5338f893d7b0364d1ea805b2382cd41206575d4b0dde27db8f6effeb",
+    "size": [
+      1440,
+      1000
+    ]
+  },
+  {
+    "file": "concept.webp",
+    "kind": "ai_generated_image",
+    "tool": "ChatGPT web",
+    "prompt": "Create one new image with ChatGPT Images. Reply with the image only. Clean flat vector infographic, palette: deep green #047857, soft mint #E9F3EE, indigo #4F46E5, blue #93C5FD, near-black #18181B on plain white background. Landscape 3:2 composition, rounded shapes, thin lines, generous whitespace, one consistent icon style. No logos, no watermark, no fake UI or screenshots.\n\nA left-to-right structure diagram. Left: a stack of spreadsheet sheets. An arrow leads to a central rounded box with a terminal prompt icon and a small sparkle (an AI coding assistant). From the central box two arrows branch right: the upper arrow to a green dashboard window made of simple blank bars and cards, the lower arrow to an indigo dashboard window with a padlock.\nThe only text is these labels, spelled exactly in Korean, one under each of the four items: \"엑셀·CSV\" under the sheets, \"AI 도우미\" under the central box, \"독립 웹\" beside the green window, \"구글 사이트\" beside the indigo window.",
+    "created_at": "2026-12-22T17:39:29+09:00",
+    "source_png_sha256": "354ede9d2e4d7ef96c71cd06752ec91c630dfc670cc696453b778af9b155e58d",
+    "sha256": "ac21bc19b27d9f0213d366712812d6571a1eadb0191fdaf182ea3f36f79b7d41",
+    "labels": [
+      "엑셀·CSV",
+      "AI 도우미",
+      "독립 웹",
+      "구글 사이트"
+    ],
+    "review": "pass"
+  },
+  {
+    "file": "flow.webp",
+    "kind": "ai_generated_image",
+    "tool": "ChatGPT web",
+    "prompt": "Create one new image with ChatGPT Images. Reply with the image only. Clean flat vector infographic, palette: deep green #047857, soft mint #E9F3EE, indigo #4F46E5, blue #93C5FD, near-black #18181B on plain white background. Landscape 3:2 composition, rounded shapes, thin lines, generous whitespace, one consistent icon style. No logos, no watermark, no fake UI or screenshots.\n\nFour rounded cards in one row connected left to right by three arrows. Card 1 icon: a spreadsheet dropping into a folder. Card 2 icon: two lists compared with a check mark and a magnifier. Card 3 icon: a dashboard with blank bars. Card 4 icon: a person pressing an approval button next to a cloud.\nThe only text is these labels, spelled exactly in Korean, one under each card in order: \"자료 넣기\", \"원본 대조\", \"화면 확인\", \"승인 후 배포\".",
+    "created_at": "2026-12-22T17:40:07+09:00",
+    "source_png_sha256": "f6bb727b3926fa33db7bc2b7459dd11ff74ad8b7c6d8d298059fb74d9d7b2db3",
+    "sha256": "c4261d2a40324ef9b37544407010ab2ba5e84e5d02afd89448e8c732d3da8268",
+    "labels": [
+      "자료 넣기",
+      "원본 대조",
+      "화면 확인",
+      "승인 후 배포"
+    ],
+    "review": "pass"
+  }
+]

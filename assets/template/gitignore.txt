@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+source/
+src/data.json
+*.bak
+.wrangler/
+.env*
