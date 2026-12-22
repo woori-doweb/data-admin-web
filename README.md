@@ -98,6 +98,9 @@ $data-admin-web 스킬에 들어 있는 examples/cafe-sales 자료로 "달빛카
 
 `cafe-admin/out/web.html`을 두 번 누르면 브라우저에서 열려요. 판매 건수 **480건**, 판매금액 **73,481,900원**이 보이면 성공이에요.
 
+> [!TIP]
+> 도중에 "명령을 실행해도 될까요?", "인터넷에 접속해도 될까요?"라고 물을 수 있어요. 처음 만들 때 화면 부품을 npm에서 내려받기 때문이에요. `node`와 `npm` 명령인지 확인하고 허용하면 돼요.
+
 ## 이렇게 지시하세요
 
 Claude Code에서는 `/data-admin-web`, Codex에서는 `$data-admin-web`으로 시작해요. 나머지 문장은 같아요. 아래는 Claude Code 기준이니 Codex에서는 맨 앞의 `/`만 `$`로 바꾸세요.
@@ -280,6 +283,7 @@ node scripts/new-admin.mjs --name "달빛카페" --data examples/cafe-sales --ou
 | 390px 휴대전화 폭 | 실제 휴대전화 기기 |
 | 로컬 서버에서 잠금과 요청 접수 | 화면 읽기 프로그램 사용성 |
 | 구글 사이트형의 맞는·틀린 로그인 | |
+| Windows의 Claude Code와 Codex CLI에 3단계 문장을 넣어 독립 웹형 만들기 | Mac·Linux에서 AI 도우미로 만들기 |
 
 자동 검사는 Windows, macOS, Linux에서 돌아가요. 결과는 [Actions](https://github.com/woori-doweb/data-admin-web/actions)에서 볼 수 있어요.
 

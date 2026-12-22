@@ -3,11 +3,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { webcrypto as wc } from 'node:crypto';
-import { build } from 'esbuild';
+import { build } from 'vite';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const config = JSON.parse(await readFile('admin.config.json', 'utf8')), data = JSON.parse(await readFile('src/data.json', 'utf8')), { brand } = config;
-const js = (await build({ entryPoints: ['google/main.ts'], bundle: true, format: 'iife', target: 'es2022', charset: 'utf8', minify: true, write: false })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+const [made] = [await build({ configFile: false, logLevel: 'warn', build: { write: false, copyPublicDir: false, target: 'es2022', lib: { entry: 'google/main.ts', name: 'AdminWeb', formats: ['iife'], fileName: 'main' } } })].flat();
+const js = made.output[0].code.replace(/<\/script/gi, '<\\/script');
 const fill = { TITLE: brand.title, LOGO: brand.logo, STUDIO: brand.studio, MARK: brand.mark };
 const shell = (await readFile('google/shell.html', 'utf8')).replace(/\{\{(\w+)\}\}/g, (_, k) => esc(fill[k]));
 const json = JSON.stringify({ config, data }), page = (gate, scripts) => shell.replace('<!--LOGIN_GATE-->', () => gate).replace('<!--SCRIPTS-->', () => scripts);
