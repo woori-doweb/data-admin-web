@@ -44,6 +44,17 @@
     ]
   },
   {
+    "file": "web-mixed.webp",
+    "kind": "screenshot",
+    "source": "examples/mixed-files",
+    "captured_at": "2026-12-22",
+    "sha256": "c7bb49f056f4fab0de60dba25a8cb624d4b1e9c3a35d38cf7f45c87ce25dc4f7",
+    "size": [
+      1440,
+      1000
+    ]
+  },
+  {
     "file": "google-overview.webp",
     "kind": "screenshot",
     "source": "examples/cafe-sales",

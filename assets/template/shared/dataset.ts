@@ -63,7 +63,7 @@ export function buildData(config: Config, sheets: Sheet[]): Data {
   const tables: Record<string, Row[]> = {}, checks: Check[] = [], issues: string[] = [];
   for (const t of config.tables) {
     const found = sheets.filter(s => s.name === t.sheet);
-    if (!found.length) throw Error(`「${t.sheet}」 시트(또는 같은 이름의 CSV)를 찾지 못했어요.`);
+    if (!found.length) throw Error(`「${t.sheet}」 시트(또는 같은 이름의 파일)를 찾지 못했어요.`);
     if (found.length > 1) throw Error(`「${t.sheet}」 이름의 자료가 ${found.length}개예요. 하나만 넣어 주세요.`);
     const sheet = found[0];
     sheet.notes.forEach(n => issues.push(`${t.label}: ${n}`));

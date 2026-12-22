@@ -85,3 +85,35 @@ test('챗봇: 항목 이름과 값이 같아도 뜻에 맞게 읽어요', () => 
   assert.equal(ask(E, '매장 판매금액', noFilter()).filters.dims['주문방식'], '매장');
   assert.equal(ask(E, '몇 건이야?', noFilter()).title, '건수 480건');
 });
+test('같은 자료는 CSV, MD, TXT, JSON 어느 형식이어도 값이 같아요', async () => {
+  const head = ['판매번호', '판매일', '매장코드', '메뉴코드', '주문방식', '수량(개)', '판매금액'], body = raw.map(r => r.slice(0, 7)), rest = cafe.filter(s => s.name !== '판매'), want = data.tables['판매'];
+  const forms = {
+    '판매.md': `# 판매\n\n설명 글\n\n| ${head.join(' | ')} |\n|${head.map(() => ' :--- ').join('|')}|\n${body.map(r => `| ${r.join(' | ')} |`).join('\n')}\n`,
+    '판매.txt': [head, ...body].map(r => r.join('\t')).join('\n'),
+    '판매.json': JSON.stringify(body.map(r => Object.fromEntries(r.map((v, i) => [head[i], i > 4 ? Number(v) : v])))),
+    '판매.jsonl': body.map(r => JSON.stringify(Object.fromEntries(r.map((v, i) => [head[i], v])))).join('\n'),
+  };
+  forms['판매.markdown'] = forms['판매.md'];
+  const variants = [...Object.entries(forms), ['판매.txt', [head, ...body].map(r => r.join(' | ')).join('\n')], ['판매.txt', [head, ...body].map(r => r.join('   ')).join('\n')], ['판매.txt', body.map(r => r.map((v, i) => `${head[i]}: ${v}`).join('\n')).join('\n\n')], ['판매.md', body.map(r => r.map((v, i) => `- **${head[i]}**: ${v}`).join('\n')).join('\n\n---\n\n')]];
+  for (const [name, text] of variants) {
+    const sheets = [...rest, ...await readAny(ab(Buffer.from(text)), name)], d = buildData(config, sheets);
+    assert.deepEqual(d.tables['판매'], want, name);
+  }
+});
+test('마크다운: 표가 여러 개면 제목으로 나누고, 합계와 꾸밈 글자를 처리해요', async () => {
+  const s = await readAny(ab(Buffer.from('# 모음\n## 가\n|이름|값|\n|---|---|\n|**A**|1|\n|B \\| C|2|\n|**합계**|**3**|\n\n## 나\n이름|값\n--|--\n[링크](https://example.com)|\n')), 'x.md');
+  assert.deepEqual(s.map(x => [x.name, x.rows]), [['가', [['이름', '값'], ['A', '1'], ['B | C', '2'], ['합계', '3']]], ['나', [['이름', '값'], ['링크']]]]);
+});
+test('줄글과 칸이 어긋난 글은 짐작하지 않고 멈춰요', async () => {
+  await assert.rejects(readAny(ab(Buffer.from('아침에는 비가 왔고, 손님이 적었고, 빵이 남았다.\n점심에는 해가 떴고, 손님이 늘었고, 빵이 팔렸다.\n저녁에는 바람이 불고, 손님이 줄고, 문을 닫았다.\n')), 'z.txt'), { name: 'NoTable' });
+  assert.equal((await readAny(ab(Buffer.from('이름,수량,금액\n가,1,100\n나,2,200\n')), 'y.txt'))[0].rows.length, 3);
+  for (const [name, text] of [['a.txt', '오늘 별빛점에서 커피 3잔, 케이크 2개를 팔았다.\n내일은 구름점에 간다, 아마도.\n'], ['b.md', '# 회의\n\n- 매출 이야기\n- 다음 일정\n'], ['c.txt', '이름   수량   금액\n가   1   100\n나      200\n'], ['d.txt', '시각: 오전\n그냥 줄글이에요\n장소: 회의실\n시각: 오후\n'], ['e.json', '{"제목":"글"}']]) await assert.rejects(readAny(ab(Buffer.from(text)), name), { name: 'NoTable' }, name);
+  await assert.rejects(readAny(ab(Buffer.from('{"a":')), 'f.json'), /깨져/);
+  await assert.rejects(readAny(ab(Buffer.from('x')), 'g.pdf'), /바로 읽을 수 없는/);
+});
+test('섞인 파일 예시: JSON, MD, TXT를 이어 원본 합계와 맞춰요', async () => {
+  const s = await load('mixed-files'), c = draftConfig(s, '초록문구').config, d = buildData(c, s);
+  assert.equal(c.main, '주문'); assert.equal(c.primary, '주문금액'); assert.ok(c.dims.includes('상품명'));
+  const k = d.checks.find(x => x.table === '주문'); assert.equal(k.loadedRows, 60); assert.ok(k.sums.length && k.sums.every(x => x.ok));
+  assert.equal(d.checks.find(x => x.table === '문의').loadedRows, 12);
+});

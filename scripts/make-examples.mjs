@@ -20,3 +20,13 @@ const classes = ['엑셀 첫걸음', '사진 정리', '글쓰기 교실', '생�
 for (let i = 1; i <= 160; i++) rows.push([`A${p(i, 3)}`, `2026-${p(3 + Math.floor(rnd() * 6))}-${p(1 + Math.floor(rnd() * 28))}`, pick(classes), pick(['온라인', '강의실']), pick(['10대', '20대', '30대', '40대', '50대 이상']), pick(['신청', '수료', '수료', '취소']), `가상신청자${i}`]);
 save('class-signups', '수강신청', [['신청번호', '신청일', '과정명', '수업방식', '연령대', '상태', '신청자명'], ...rows]);
 console.log('예시 자료를 만들었어요.');
+
+// 형식이 서로 다른 파일을 한 화면으로 잇는 예시예요.
+const text = (name, s) => { mkdirSync(join(root, 'mixed-files'), { recursive: true }); writeFileSync(join(root, 'mixed-files', name), s); };
+const goods = [['G01', '초록 공책', '노트', 3500], ['G02', '구름 볼펜', '필기구', 1800], ['G03', '별 스티커', '꾸미기', 2500], ['G04', '숲 달력', '노트', 12000]], orders = [], asks = [];
+text('상품.json', JSON.stringify(goods.map(([상품코드, 상품명, 분류]) => ({ 상품코드, 상품명, 분류 })), null, 2) + '\n');
+for (let i = 1; i <= 60; i++) { const g = pick(goods), n = 1 + Math.floor(rnd() * 9); orders.push([`B${p(i, 3)}`, `2026-${p(1 + Math.floor((i - 1) / 10))}-${p(1 + Math.floor(rnd() * 28))}`, g[0], pick(['온라인', '매장']), n, n * g[3]]); }
+const won = v => v.toLocaleString('en-US'), add = k => orders.reduce((a, r) => a + r[k], 0);
+text('주문.md', `# 초록문구 주문 기록\n\n지어낸 예시예요. 아래 표만 화면에 들어가요.\n\n| 주문번호 | 주문일 | 상품코드 | 판매처 | 수량(개) | 주문금액 |\n|---|---|---|---|---:|---:|\n${orders.map(r => `| ${[...r.slice(0, 5), won(r[5])].join(' | ')} |`).join('\n')}\n| **합계** | | | | ${add(4)} | **${won(add(5))}** |\n`);
+for (let i = 1; i <= 12; i++) asks.push(`문의번호: Q${p(i)}\n문의일: 2026-${p(1 + Math.floor((i - 1) / 2))}-${p(1 + Math.floor(rnd() * 28))}\n상품코드: ${pick(goods)[0]}\n문의유형: ${pick(['배송', '교환', '재고'])}\n처리상태: ${pick(['완료', '진행'])}`);
+text('문의.txt', asks.join('\n\n') + '\n');

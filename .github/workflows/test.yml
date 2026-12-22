@@ -17,3 +17,4 @@ jobs:
       - run: node --test tests/shared.test.mjs
       - run: node scripts/new-admin.mjs --name "달빛카페" --data examples/cafe-sales --out ../cafe-admin --mode both
       - run: node scripts/new-admin.mjs --name "한빛문화교실" --data examples/class-signups --out ../class-admin --mode web
+      - run: node scripts/new-admin.mjs --name "초록문구" --data examples/mixed-files --out ../mixed-admin --mode both

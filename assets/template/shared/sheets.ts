@@ -1,4 +1,4 @@
-// 엑셀(.xlsx)과 CSV를 읽어요. 외부 라이브러리 없이 Node와 브라우저에서 같은 코드로 돌아요.
+// 엑셀, CSV, TXT, 마크다운, JSON에서 표를 읽어요. 외부 라이브러리 없이 Node와 브라우저에서 같은 코드로 돌아요.
 export type Cell = string | number | boolean | null;
 export type Sheet = { file: string; name: string; rows: Cell[][]; notes: string[] };
 
@@ -95,13 +95,16 @@ export async function readXlsx(buf: ArrayBuffer, file: string): Promise<Sheet[]>
   return out;
 }
 
-export function readCsv(buf: ArrayBuffer, file: string): Sheet {
+function decode(buf: ArrayBuffer) {
   const b = new Uint8Array(buf);
   let s: string;
   if (b[0] === 0xff && b[1] === 0xfe) s = new TextDecoder('utf-16le').decode(b);
   else { try { s = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { s = new TextDecoder('euc-kr').decode(b); } }
-  s = s.replace(/^\ufeff/, '');
-  const head = s.split('\n', 1)[0], sep = ['\t', ',', ';'].map(c => [c, head.split(c).length] as const).sort((x, y) => y[1] - x[1])[0][0];
+  return s.replace(/^\ufeff/, '');
+}
+const baseName = (file: string) => file.replace(/^.*[\\/]/, '').replace(/\.\w+$/, '');
+
+function parseRows(s: string, sep: string) {
   const rows: Cell[][] = [];
   let row: Cell[] = [], f = '', q = false;
   const cell = () => { row.push(f.trim() ? f : null); f = ''; };
@@ -114,11 +117,111 @@ export function readCsv(buf: ArrayBuffer, file: string): Sheet {
     else if (c !== '\r') f += c;
   }
   if (f || row.length) { cell(); rows.push(row); }
-  return { file, name: file.replace(/^.*[\\/]/, '').replace(/\.\w+$/, ''), rows, notes: q ? ['따옴표가 닫히지 않은 칸이 있어요. 행 수를 확인해 주세요.'] : [] };
+  return { rows, open: q };
 }
 
+export function readCsv(buf: ArrayBuffer, file: string): Sheet {
+  const s = decode(buf), head = s.split('\n', 1)[0], sep = ['\t', ',', ';'].map(c => [c, head.split(c).length] as const).sort((x, y) => y[1] - x[1])[0][0], { rows, open } = parseRows(s, sep);
+  return { file, name: baseName(file), rows, notes: open ? ['따옴표가 닫히지 않은 칸이 있어요. 행 수를 확인해 주세요.'] : [] };
+}
+
+// 표로 볼 근거가 없으면 짐작하지 않고 멈춰요. 줄글은 AI가 표로 옮긴 뒤 원문과 대조해야 해요.
+export class NoTable extends Error {
+  constructor(file: string) { super(`${file}: 표로 읽을 수 있는 모양이 아니에요. 줄글이라면 AI에게 "이 파일을 표로 옮긴 뒤 원문과 대조해 줘"라고 부탁해 주세요.`); this.name = 'NoTable'; }
+}
+
+const plain = (s: string) => { const v = s.replace(/<br\s*\/?>/gi, ' ').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/(\*\*|__|~~|`)(.*?)\1/g, '$2').replace(/\\([|*_`~\\])/g, '$1').trim(); return v || null; };
+const mdCells = (line: string) => line.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1').split(/(?<!\\)\|/).map(plain);
+const isRule = (line: string | undefined) => !!line && line.includes('-') && line.includes('|') && /^\s*\|?(\s*:?-+:?\s*\|)*\s*:?-*:?\s*$/.test(line);
+
+// 마크다운 표. 표 바로 위의 제목을 자료 이름으로 써요.
+function mdTables(s: string, file: string): Sheet[] {
+  const lines = s.split(/\r?\n/), out: Sheet[] = [];
+  let title = '', fence = false, outside = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*(```|~~~)/.test(line)) { fence = !fence; continue; }
+    if (fence) { outside++; continue; }
+    const h = line.match(/^#{1,6}\s+(.+?)\s*#*$/);
+    if (h) { title = plain(h[1]) ?? ''; continue; }
+    if (!line.includes('|') || !isRule(lines[i + 1])) { if (line.trim()) outside++; continue; }
+    const head = mdCells(line), rows: Cell[][] = [head];
+    let odd = 0;
+    for (i += 2; i < lines.length && lines[i].includes('|') && lines[i].trim(); i++) { const c = mdCells(lines[i]); if (c.length !== head.length) odd++; rows.push(c); }
+    i--;
+    out.push({ file, name: title, rows, notes: odd ? [`칸 수가 열 이름과 다른 줄이 ${odd}개 있어요. 원문을 확인해 주세요.`] : [] });
+  }
+  if (out.length === 1) out[0].name = baseName(file);
+  const used = new Set<string>();
+  for (const t of out) { const base = t.name || baseName(file); let n = base, k = 2; while (used.has(n)) n = `${base}_${k++}`; used.add(n); t.name = n; }
+  if (out.length && outside) out[0].notes.push(`표 밖의 글 ${outside}줄은 읽지 않았어요.`);
+  return out;
+}
+
+// 「이름: 값」이 되풀이되는 기록. 빈 줄이나 첫 이름이 다시 나오면 다음 건으로 봐요.
+function records(s: string, file: string): Sheet | null {
+  const lines = s.split(/\r?\n/).filter(l => !/^\s*(#{1,6}\s.*|[-=*_]{3,}\s*)$/.test(l)), pairs = lines.map(l => l.match(/^\s*(?:[-*•]\s+)?([^:：|]{1,30}?)\s*[:：]\s*(.*)$/));
+  const filled = lines.filter(l => l.trim()).length, hit = pairs.filter(Boolean).length;
+  if (hit < 4 || hit !== filled) return null;
+  const items: Map<string, Cell>[] = [];
+  let now = new Map<string, Cell>();
+  const push = () => { if (now.size) items.push(now); now = new Map(); };
+  for (const m of pairs) { if (!m) { push(); continue; } const k = plain(m[1]) ?? ''; if (now.has(k)) push(); now.set(k, plain(m[2])); }
+  push();
+  const keys = [...new Set(items.flatMap(r => [...r.keys()]))], first = [...items[0].keys()][0];
+  if (items.length < 2 || keys.length < 2 || items.some(r => !r.has(first))) return null;
+  const partial = items.filter(r => r.size < keys.length).length;
+  return { file, name: baseName(file), rows: [keys, ...items.map(r => keys.map(k => r.get(k) ?? null))], notes: partial ? [`항목이 빠진 기록이 ${partial}건 있어 빈 값으로 뒀어요.`] : [] };
+}
+
+export function readText(buf: ArrayBuffer, file: string): Sheet[] {
+  const s = decode(buf), md = mdTables(s, file);
+  if (md.length) return md;
+  if (/^\s*[[{]/.test(s)) { try { return jsonSheets(s, file); } catch { /* JSON이 아니면 아래 방법으로 읽어요 */ } }
+  const kv = records(s, file);
+  if (kv) return [kv];
+  if (!/\.(md|markdown)$/i.test(file)) {
+    // 쉼표는 줄글에도 흔해서 세 칸 이상이고 문장처럼 끝나는 칸이 없을 때만 표로 봐요.
+    const prose = (rows: Cell[][]) => rows.length < 3 || rows[0].length < 3 || rows.some(r => r.some(c => /[.!?。]\s*$|[가-힣]{2,}(다|요|음|함)\s*$/.test(String(c ?? '')) && String(c).trim().includes(' '))) || rows[0].some(c => c === null || String(c).trim().length > 20);
+    for (const sep of ['\t', '|', ';', ',']) {
+      const { rows, open } = parseRows(s, sep), full = rows.filter(r => r.some(c => c !== null)), width = full[0]?.length ?? 0;
+      if (!open && full.length > 1 && width > 1 && full.every(r => r.length === width) && !(/[;,]/.test(sep) && prose(full))) return [{ file, name: baseName(file), rows, notes: [] }];
+    }
+    // 빈칸으로 줄을 맞춘 표는 빈 값이 있으면 칸이 밀리므로 모든 줄의 칸 수가 같을 때만 읽어요.
+    const wide = s.split(/\r?\n/).filter(l => l.trim() && !/^[\s\-=+]+$/.test(l)).map(l => l.trim().split(/\s{2,}/));
+    if (wide.length > 2 && wide[0].length > 1 && wide.every(r => r.length === wide[0].length)) return [{ file, name: baseName(file), rows: wide, notes: ['빈칸으로 맞춘 표로 읽었어요. 열이 맞는지 확인해 주세요.'] }];
+  }
+  throw new NoTable(file);
+}
+
+type Json = Record<string, unknown>;
+const isObj = (v: unknown): v is Json => !!v && typeof v === 'object' && !Array.isArray(v);
+function flat(o: Json, head = '', out = new Map<string, Cell>()) {
+  for (const [k, v] of Object.entries(o)) {
+    if (isObj(v)) flat(v, `${head}${k}.`, out);
+    else out.set(head + k, v === null || v === undefined || v === '' ? null : typeof v === 'number' || typeof v === 'boolean' ? v : Array.isArray(v) ? v.map(x => isObj(x) ? JSON.stringify(x) : String(x)).join(', ') || null : String(v));
+  }
+  return out;
+}
+function jsonSheets(s: string, file: string): Sheet[] {
+  let v: unknown;
+  try { v = JSON.parse(s); } catch (e) { const lines = s.split(/\r?\n/).filter(l => l.trim()); if (lines.length < 2) throw e; v = lines.map(l => JSON.parse(l)); }
+  const sheet = (list: unknown, name: string): Sheet | null => {
+    if (!Array.isArray(list) || !list.length) return null;
+    if (list.every(isObj)) { const rows = list.map(o => flat(o)), keys = [...new Set(rows.flatMap(r => [...r.keys()]))]; return { file, name, rows: [keys, ...rows.map(r => keys.map(k => r.get(k) ?? null))], notes: [] }; }
+    if (list.length > 1 && list.every(Array.isArray)) return { file, name, rows: (list as unknown[][]).map(r => r.map(c => c === null || c === '' ? null : typeof c === 'number' || typeof c === 'boolean' ? c : String(c))), notes: [] };
+    return null;
+  };
+  const out = Array.isArray(v) ? [sheet(v, baseName(file))] : isObj(v) ? Object.entries(v).map(([k, x]) => sheet(x, k)) : [], ok = out.filter(x => x !== null);
+  if (!ok.length) throw new NoTable(file);
+  return ok;
+}
+
+export const READABLE = /\.(xlsx|xlsm|csv|tsv|txt|md|markdown|json|jsonl|ndjson)$/i;
 export async function readAny(buf: ArrayBuffer, file: string): Promise<Sheet[]> {
-  if (/\.(csv|tsv|txt)$/i.test(file)) return [readCsv(buf, file)];
-  if (/\.xlsx$/i.test(file)) return readXlsx(buf, file);
-  throw Error(`${file}: .xlsx, .csv, .tsv만 읽을 수 있어요. .xls나 .xlsm은 .xlsx로 저장해 주세요.`);
+  if (/\.(csv|tsv)$/i.test(file)) return [readCsv(buf, file)];
+  if (/\.xls[xm]$/i.test(file)) return readXlsx(buf, file);
+  if (/\.(txt|md|markdown)$/i.test(file)) return readText(buf, file);
+  if (/\.(json|jsonl|ndjson)$/i.test(file)) { try { return jsonSheets(decode(buf), file); } catch (e) { throw e instanceof NoTable ? e : Error(`${file}: JSON 형식이 깨져 있어요.`); } }
+  throw Error(`${file}: 바로 읽을 수 없는 형식이에요. 엑셀, CSV, TXT, MD, JSON은 바로 읽고, 다른 형식은 AI에게 표로 옮겨 달라고 부탁해 주세요.`);
 }

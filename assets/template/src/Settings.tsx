@@ -40,8 +40,8 @@ export function Settings({ config, data, uploaded, apply }: { config: Config; da
         <hr />
         <h2>새 파일로 미리 보기</h2>
         <p className="chat-notice">파일은 이 브라우저에서만 읽고 서버로 보내지 않아요. 새로고침하면 원래 자료로 돌아가요. 모두에게 반영하려면 관리 담당자에게 새 파일을 보내 주세요.</p>
-        <details><summary>필요한 시트와 열 이름 · 빈 양식</summary>{config.tables.map((t, i) => <p key={t.key}><b>{t.sheet}</b>: {t.fields.map(f => f.source).join(' / ')} <button type="button" className="link" onClick={() => sample(i)}>빈 CSV 내려받기</button></p>)}<p>{config.tables[0].headerRow > 1 ? '원본과 같은 줄에 열 이름이 있어야 해요. ' : ''}엑셀은 시트 이름, CSV는 파일 이름이 위 이름과 같아야 해요.</p></details>
-        <label className="upload">엑셀(.xlsx) 또는 CSV 선택<input type="file" multiple accept=".xlsx,.csv,.tsv" disabled={busy} onChange={e => { const f = [...(e.currentTarget.files ?? [])]; e.currentTarget.value = ''; void choose(f); }} /></label>
+        <details><summary>필요한 시트와 열 이름 · 빈 양식</summary>{config.tables.map((t, i) => <p key={t.key}><b>{t.sheet}</b>: {t.fields.map(f => f.source).join(' / ')} <button type="button" className="link" onClick={() => sample(i)}>빈 CSV 내려받기</button></p>)}<p>{config.tables[0].headerRow > 1 ? '원본과 같은 줄에 열 이름이 있어야 해요. ' : ''}엑셀은 시트 이름, 표가 하나인 다른 파일은 파일 이름이 위 이름과 같아야 해요.</p></details>
+        <label className="upload">엑셀, CSV, TXT, MD, JSON 선택<input type="file" multiple accept=".xlsx,.xlsm,.csv,.tsv,.txt,.md,.markdown,.json,.jsonl,.ndjson" disabled={busy} onChange={e => { const f = [...(e.currentTarget.files ?? [])]; e.currentTarget.value = ''; void choose(f); }} /></label>
         <p role="status">{busy ? '파일을 확인하고 있어요…' : msg}</p>
         {error && <p role="alert" className="request-alert">{error}</p>}
         {pending && <div className="answer"><h3>확인했어요. 아직 적용하지 않았어요.</h3><Checks data={pending} /><p>적용하면 조회 조건과 대화 기록을 초기화해요.</p><button type="button" className="primary" onClick={() => { apply(pending); set(null); note('올린 파일을 적용했어요. 이 탭에서만 보여요.'); }}>이 자료 적용</button> <button type="button" onClick={() => { set(null); note('취소했어요. 기존 자료를 유지해요.'); }}>취소</button></div>}
