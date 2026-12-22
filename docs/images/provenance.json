@@ -4,7 +4,7 @@
     "kind": "screenshot",
     "source": "examples/cafe-sales",
     "captured_at": "2026-12-22",
-    "sha256": "c26c4e830ca0a0f6cefa53352fe25150d8f276eb696274326c6e67c1c23a99c9",
+    "sha256": "de7ef9554d367e4ceec931a8074a726d9991813a3e412075affe4ce3a46bd163",
     "size": [
       1440,
       1000
@@ -26,7 +26,7 @@
     "kind": "screenshot",
     "source": "examples/cafe-sales",
     "captured_at": "2026-12-22",
-    "sha256": "06e34184a53b9f9cdb4147e3112bf1317261a430c57a4e084b4c7ac9af7c5c0c",
+    "sha256": "5f216ddb26d2ab9ce229c2633d072a9b9bda576d6a225259d78a604087c1c558",
     "size": [
       390,
       844
@@ -48,7 +48,7 @@
     "kind": "screenshot",
     "source": "examples/cafe-sales",
     "captured_at": "2026-12-22",
-    "sha256": "45546d7dd2ad40a540ff967c30755640d931e2ce305dd10d4de1ea579d48d6a4",
+    "sha256": "d417c5b3155d5ad8b64c46bb7784be3287bc3397148b51c62ae41695360be0cf",
     "size": [
       1440,
       1000
@@ -59,7 +59,7 @@
     "kind": "screenshot",
     "source": "examples/cafe-sales",
     "captured_at": "2026-12-22",
-    "sha256": "258dce3e5338f893d7b0364d1ea805b2382cd41206575d4b0dde27db8f6effeb",
+    "sha256": "9e42fe2e006309294e98172ee3fc393f5e396aa353345c2b2aa434c1c20c8718",
     "size": [
       1440,
       1000
@@ -88,7 +88,7 @@
     "prompt": "Create one new image with ChatGPT Images. Reply with the image only. Clean flat vector infographic, palette: deep green #047857, soft mint #E9F3EE, indigo #4F46E5, blue #93C5FD, near-black #18181B on plain white background. Landscape 3:2 composition, rounded shapes, thin lines, generous whitespace, one consistent icon style. No logos, no watermark, no fake UI or screenshots.\n\nFour rounded cards in one row connected left to right by three arrows. Card 1 icon: a spreadsheet dropping into a folder. Card 2 icon: two lists compared with a check mark and a magnifier. Card 3 icon: a dashboard with blank bars. Card 4 icon: a person pressing an approval button next to a cloud.\nThe only text is these labels, spelled exactly in Korean, one under each card in order: \"자료 넣기\", \"원본 대조\", \"화면 확인\", \"승인 후 배포\".",
     "created_at": "2026-12-22T17:40:07+09:00",
     "source_png_sha256": "f6bb727b3926fa33db7bc2b7459dd11ff74ad8b7c6d8d298059fb74d9d7b2db3",
-    "sha256": "c4261d2a40324ef9b37544407010ab2ba5e84e5d02afd89448e8c732d3da8268",
+    "sha256": "81fb689b432ca3f513646d23296ae4147fae100c5cb397225c31c242102cb108",
     "labels": [
       "자료 넣기",
       "원본 대조",

@@ -32,7 +32,7 @@
   "key": "판매", "label": "판매", "sheet": "판매", "headerRow": 1, "id": "판매번호", "date": "판매일",
   "fields": [
     { "key": "주문방식", "source": "주문방식", "type": "text", "role": "dim" },
-    { "key": "수량", "source": "수량(잔)", "type": "number", "role": "measure", "unit": "잔", "agg": "sum" }
+    { "key": "수량", "source": "수량(개)", "type": "number", "role": "measure", "unit": "개", "agg": "sum" }
   ],
   "lookups": [{ "on": "매장코드", "table": "매장", "take": ["매장명", "지역"] }]
 }
